@@ -65,7 +65,7 @@ export default function LoginPage() {
           <div className="mb-8 text-center lg:text-left"><div className="mx-auto mb-5 grid h-12 w-12 place-items-center rounded-xl bg-indigo-600 text-white lg:hidden"><BriefcaseBusiness /></div><h2 className="text-3xl font-semibold tracking-tight">Welcome back</h2><p className="mt-2 text-sm text-slate-500">Sign in to continue to ApplyTrack</p></div>
           {error && <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
           <Suspense fallback={null}><CallbackError /></Suspense>
-          <button onClick={login} disabled={loading} className="flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold shadow-sm transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900"><span className="text-sm font-bold text-red-500">G</span>{loading ? "Connecting..." : "Continue with Google"}</button>
+          <button onClick={login} disabled={loading} className="flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"><span className="text-sm font-bold text-red-500">G</span>{loading ? "Connecting..." : "Continue with Google"}</button>
           <p className="mt-6 text-center text-xs text-slate-400">By continuing, you agree to use ApplyTrack responsibly.</p>
         </div>
       </section>
