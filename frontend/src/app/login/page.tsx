@@ -1,45 +1,56 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { BriefcaseBusiness, CheckCircle2, ShieldCheck } from "lucide-react";
+
+function CallbackError() {
+  const authError = useSearchParams().get("auth_error");
+  const message =
+    authError === "exchange_failed"
+      ? "Google sign-in did not finish. Please try again and select the account you want to use."
+      : authError === "provider_error"
+        ? "Google could not complete sign-in. Please try again."
+        : "";
+
+  return message ? (
+    <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{message}</div>
+  ) : null;
+}
 
 export default function LoginPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const loginInProgress = useRef(false);
   useEffect(() => {
-    const authError = new URLSearchParams(window.location.search).get("auth_error");
-    if (authError === "exchange_failed") {
-      setError("Google sign-in did not finish. Please try again and select the account you want to use.");
-    } else if (authError === "provider_error") {
-      setError("Google could not complete sign-in. Please try again.");
-    }
     createClient().auth.getSession().then(({ data }) => {
       if (data.session) router.replace("/dashboard");
     });
   }, [router]);
   const login = async () => {
+    if (loginInProgress.current) return;
+    loginInProgress.current = true;
     setLoading(true);
     setError("");
-    const supabase = createClient();
-    const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
-    if (signOutError) {
-      setError(`Could not clear the previous sign-in: ${signOutError.message}`);
+    try {
+      const { error: authError } = await createClient().auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (authError) {
+        setError(authError.message);
+        setLoading(false);
+        loginInProgress.current = false;
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not start Google sign-in.");
       setLoading(false);
-      return;
-    }
-    const { error: authError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-        queryParams: { prompt: "select_account" },
-      },
-    });
-    if (authError) {
-      setError(authError.message);
-      setLoading(false);
+      loginInProgress.current = false;
     }
   };
   return (
@@ -53,6 +64,7 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           <div className="mb-8 text-center lg:text-left"><div className="mx-auto mb-5 grid h-12 w-12 place-items-center rounded-xl bg-indigo-600 text-white lg:hidden"><BriefcaseBusiness /></div><h2 className="text-3xl font-semibold tracking-tight">Welcome back</h2><p className="mt-2 text-sm text-slate-500">Sign in to continue to ApplyTrack</p></div>
           {error && <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+          <Suspense fallback={null}><CallbackError /></Suspense>
           <button onClick={login} disabled={loading} className="flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold shadow-sm transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900"><span className="text-sm font-bold text-red-500">G</span>{loading ? "Connecting..." : "Continue with Google"}</button>
           <p className="mt-6 text-center text-xs text-slate-400">By continuing, you agree to use ApplyTrack responsibly.</p>
         </div>

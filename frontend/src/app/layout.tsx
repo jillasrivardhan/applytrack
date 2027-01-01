@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
+import { Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/providers/providers";
+
+const robotoMono = Roboto_Mono({
+  subsets: ["latin"],
+  variable: "--font-roboto-mono",
+});
 
 export const metadata: Metadata = {
   title: "ApplyTrack",
@@ -27,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-full"><Providers>{children}</Providers></body>
+      <body className={`${robotoMono.variable} min-h-full`}><Providers>{children}</Providers></body>
     </html>
   );
 }

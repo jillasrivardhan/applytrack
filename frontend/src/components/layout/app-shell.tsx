@@ -7,7 +7,6 @@ import {
   LayoutDashboard, LogOut, Mail, Moon, Search, Settings, Sun, UserRound,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 const navigation = [
@@ -24,16 +23,9 @@ const navigation = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
   const toggleTheme = () => {
-    setDark((value) => {
-      document.documentElement.classList.toggle("dark", !value);
-      localStorage.setItem("applytrack-theme", !value ? "dark" : "light");
-      return !value;
-    });
+    const dark = document.documentElement.classList.toggle("dark");
+    localStorage.setItem("applytrack-theme", dark ? "dark" : "light");
   };
   const logout = async () => {
     const { error } = await createClient().auth.signOut();
@@ -78,10 +70,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             }} />
           </div>
           <button onClick={toggleTheme} className="ml-auto grid h-9 w-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-800" aria-label="Toggle theme">
-            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            <Sun className="hidden h-4 w-4 dark:block" />
+            <Moon className="h-4 w-4 dark:hidden" />
           </button>
           <Link href="/notifications" className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-800"><Bell className="h-4 w-4" /></Link>
-          <div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"><UserRound className="h-4 w-4" /></div>
+          <Link href="/settings" aria-label="Go to settings" title="Settings" className="grid h-9 w-9 place-items-center rounded-full bg-indigo-100 text-indigo-700 transition hover:ring-2 hover:ring-indigo-400 dark:bg-indigo-950 dark:text-indigo-300"><UserRound className="h-4 w-4" /></Link>
         </header>
         <main className="mx-auto max-w-[1440px] p-4 sm:p-6">{children}</main>
       </div>
